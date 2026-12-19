@@ -170,6 +170,18 @@ export function LoginPage({ navigate }) {
           error={fieldErrors.password}
         />
 
+        <div className="forgot-link-row">
+          <a
+            href="/forgot-password"
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('/forgot-password')
+            }}
+          >
+            Forgot password?
+          </a>
+        </div>
+
         <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>

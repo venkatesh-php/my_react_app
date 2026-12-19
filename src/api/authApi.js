@@ -276,6 +276,32 @@ export async function resendVerificationEmail(email) {
   })
 }
 
+export async function requestPasswordReset(email) {
+  return request('/password-reset/', {
+    method: 'POST',
+    body: {
+      email: email.trim(),
+    },
+  })
+}
+
+export async function confirmPasswordReset({
+  uid,
+  token,
+  new_password,
+  new_password_confirm,
+}) {
+  return request('/password-reset/confirm/', {
+    method: 'POST',
+    body: {
+      uid: uid.trim(),
+      token: token.trim(),
+      new_password,
+      new_password_confirm,
+    },
+  })
+}
+
 export async function logoutUser() {
   let serverRevoked = false
   let message = 'You have been signed out.'

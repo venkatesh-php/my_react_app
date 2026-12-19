@@ -4,9 +4,11 @@ import { Navbar } from './components/Navbar'
 import { useAuth } from './context/authContext'
 import { DashboardPage } from './pages/DashboardPage'
 import { EditProfilePage } from './pages/EditProfilePage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { LogoutPage } from './pages/LogoutPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import './App.css'
 
@@ -17,6 +19,8 @@ const KNOWN_PATHS = new Set([
   '/logout',
   '/profile/edit',
   '/verify-email',
+  '/forgot-password',
+  '/reset-password',
 ])
 
 function normalizePath(pathname) {
@@ -74,6 +78,10 @@ function App() {
     )
   } else if (resolvedPath === '/verify-email') {
     page = <VerifyEmailPage navigate={navigate} />
+  } else if (resolvedPath === '/forgot-password') {
+    page = <ForgotPasswordPage navigate={navigate} />
+  } else if (resolvedPath === '/reset-password') {
+    page = <ResetPasswordPage navigate={navigate} />
   } else if (resolvedPath === '/register') {
     page = <RegisterPage navigate={navigate} />
   } else if (resolvedPath === '/logout') {
