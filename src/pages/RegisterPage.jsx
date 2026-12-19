@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ApiError } from '../api/authApi'
+import { ApiError, resendVerificationEmail } from '../api/authApi'
 import { PasswordField } from '../components/PasswordField'
 import { useAuth } from '../context/authContext'
 
@@ -18,6 +18,10 @@ export function RegisterPage({ navigate }) {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [verificationPending, setVerificationPending] = useState(null)
+  const [isResending, setIsResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
+  const [resendError, setResendError] = useState('')
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -59,7 +63,16 @@ export function RegisterPage({ navigate }) {
 
     setIsSubmitting(true)
     try {
-      await register(form)
+      const data = await register(form)
+      if (data?.verificationRequired) {
+        setVerificationPending({
+          email: data.user?.email || form.email.trim(),
+          message:
+            data.message ||
+            'Registration successful. Please verify your email address before signing in.',
+        })
+        return
+      }
       navigate('/')
     } catch (error) {
       if (error instanceof ApiError) {
@@ -73,13 +86,95 @@ export function RegisterPage({ navigate }) {
     }
   }
 
+  async function handleResend() {
+    if (!verificationPending?.email) return
+    setIsResending(true)
+    setResendMessage('')
+    setResendError('')
+    try {
+      const data = await resendVerificationEmail(verificationPending.email)
+      setResendMessage(
+        data?.message ||
+          'If an unverified account with that email exists, a new verification link has been sent.',
+      )
+    } catch (error) {
+      setResendError(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not resend verification email.',
+      )
+    } finally {
+      setIsResending(false)
+    }
+  }
+
+  if (verificationPending) {
+    return (
+      <section className="auth-card" aria-labelledby="verify-required-heading">
+        <div className="card-header">
+          <div className="status-icon status-icon-warning" aria-hidden="true">
+            !
+          </div>
+          <h1 id="verify-required-heading">Check your email</h1>
+          <p className="subtitle">
+            {verificationPending.message}
+          </p>
+        </div>
+
+        <div className="alert alert-warning" role="status">
+          We sent a verification link to{' '}
+          <strong>{verificationPending.email}</strong>. Please click that link
+          to activate your account before logging into the portal.
+        </div>
+
+        {resendMessage ? (
+          <div className="alert alert-success" role="status">
+            {resendMessage}
+          </div>
+        ) : null}
+
+        {resendError ? (
+          <div className="alert alert-error" role="alert">
+            {resendError}
+          </div>
+        ) : null}
+
+        <div className="button-group">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate('/login')}
+          >
+            Go to sign in
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleResend}
+            disabled={isResending}
+          >
+            {isResending ? 'Sending...' : 'Resend verification email'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-link"
+            onClick={() => navigate('/verify-email')}
+          >
+            Enter verification code manually
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="auth-card auth-card-wide" aria-labelledby="register-heading">
       <div className="card-header">
         <p className="eyebrow">Get started</p>
         <h1 id="register-heading">Create an account</h1>
         <p className="subtitle">
-          Register below to create your account in the Django backend.
+          Register below to create your account. A verification email will be sent
+          to your email address.
         </p>
       </div>
 

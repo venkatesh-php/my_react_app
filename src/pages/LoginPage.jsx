@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ApiError } from '../api/authApi'
+import { ApiError, resendVerificationEmail } from '../api/authApi'
 import { PasswordField } from '../components/PasswordField'
 import { useAuth } from '../context/authContext'
 
@@ -9,6 +9,10 @@ export function LoginPage({ navigate }) {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
+  const [isResending, setIsResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
+  const [resendError, setResendError] = useState('')
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -35,8 +39,15 @@ export function LoginPage({ navigate }) {
     }
 
     setIsSubmitting(true)
+    setUnverifiedEmail('')
+    setResendMessage('')
+    setResendError('')
     try {
-      await login(form)
+      const data = await login(form)
+      if (data?.verificationRequired) {
+        setUnverifiedEmail(data.user?.email || form.email.trim())
+        return
+      }
       navigate('/')
     } catch (error) {
       if (error instanceof ApiError) {
@@ -50,6 +61,28 @@ export function LoginPage({ navigate }) {
     }
   }
 
+  async function handleResend() {
+    if (!unverifiedEmail) return
+    setIsResending(true)
+    setResendMessage('')
+    setResendError('')
+    try {
+      const data = await resendVerificationEmail(unverifiedEmail)
+      setResendMessage(
+        data?.message ||
+          'If an unverified account with that email exists, a new verification link has been sent.',
+      )
+    } catch (error) {
+      setResendError(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not resend verification email.',
+      )
+    } finally {
+      setIsResending(false)
+    }
+  }
+
   return (
     <section className="auth-card" aria-labelledby="login-heading">
       <div className="card-header">
@@ -59,6 +92,44 @@ export function LoginPage({ navigate }) {
           Log in with your email and password to access your account.
         </p>
       </div>
+
+      {unverifiedEmail ? (
+        <div className="alert alert-warning verify-banner" role="alert">
+          <div>
+            <strong>Email verification required.</strong> Please verify{' '}
+            <strong>{unverifiedEmail}</strong> before signing in to the portal.
+          </div>
+          <div className="verify-banner-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleResend}
+              disabled={isResending}
+            >
+              {isResending ? 'Sending...' : 'Resend verification email'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-link btn-sm"
+              onClick={() => navigate('/verify-email')}
+            >
+              Enter code
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {resendMessage ? (
+        <div className="alert alert-success" role="status">
+          {resendMessage}
+        </div>
+      ) : null}
+
+      {resendError ? (
+        <div className="alert alert-error" role="alert">
+          {resendError}
+        </div>
+      ) : null}
 
       {formError ? (
         <div className="alert alert-error" role="alert">

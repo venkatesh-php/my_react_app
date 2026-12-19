@@ -338,6 +338,21 @@ h1 {
   background: var(--danger-hover);
 }
 
+.btn-link {
+  background: transparent;
+  color: var(--primary);
+  padding-inline: 10px;
+}
+
+.btn-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.85rem;
+}
+
 .button-group {
   display: flex;
   flex-direction: column;
@@ -407,6 +422,42 @@ h1 {
   border-color: rgba(37, 99, 235, 0.22);
 }
 
+.alert-warning {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: rgba(217, 119, 6, 0.28);
+}
+
+.verify-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.verify-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 18px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 /* Status Icon */
 .status-icon {
   width: 48px;
@@ -422,6 +473,16 @@ h1 {
 .status-icon-success {
   background: var(--success-soft);
   color: var(--success);
+}
+
+.status-icon-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-icon-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 /* Dashboard */

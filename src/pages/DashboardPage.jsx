@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ApiError } from '../api/authApi'
+import { ApiError, resendVerificationEmail } from '../api/authApi'
 import { useAuth } from '../context/authContext'
 
 function formatDate(isoString) {
@@ -12,8 +12,10 @@ function formatDate(isoString) {
 export function DashboardPage({ navigate }) {
   const { user, notice, clearNotice, refreshProfile } = useAuth()
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [isResending, setIsResending] = useState(false)
   const [error, setError] = useState('')
   const [refreshMessage, setRefreshMessage] = useState('')
+  const [resendMessage, setResendMessage] = useState('')
 
   async function handleRefresh() {
     setIsRefreshing(true)
@@ -28,6 +30,27 @@ export function DashboardPage({ navigate }) {
       )
     } finally {
       setIsRefreshing(false)
+    }
+  }
+
+  async function handleResendVerification() {
+    if (!user?.email) return
+    setIsResending(true)
+    setError('')
+    setResendMessage('')
+    try {
+      const data = await resendVerificationEmail(user.email)
+      setResendMessage(
+        data?.message || 'A new verification email has been sent to your inbox.',
+      )
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not resend verification email.',
+      )
+    } finally {
+      setIsResending(false)
     }
   }
 
@@ -59,6 +82,38 @@ export function DashboardPage({ navigate }) {
           >
             &times;
           </button>
+        </div>
+      ) : null}
+
+      {!user?.is_email_verified ? (
+        <div className="alert alert-warning verify-banner" role="status">
+          <div>
+            <strong>Verify your email address.</strong> We sent a verification link
+            to <strong>{user?.email}</strong>.
+          </div>
+          <div className="verify-banner-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleResendVerification}
+              disabled={isResending}
+            >
+              {isResending ? 'Sending...' : 'Resend email'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-link btn-sm"
+              onClick={() => navigate('/verify-email')}
+            >
+              Enter code
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {resendMessage ? (
+        <div className="alert alert-success" role="status">
+          {resendMessage}
         </div>
       ) : null}
 

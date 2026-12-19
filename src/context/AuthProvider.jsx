@@ -26,6 +26,13 @@ export function AuthProvider({ children }) {
 
       try {
         const profile = await fetchProfile()
+        if (!profile?.is_email_verified) {
+          clearTokens()
+          if (active) {
+            setUser(null)
+          }
+          return
+        }
         if (active) {
           setUser(profile)
         }
@@ -49,6 +56,11 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (payload) => {
     const data = await registerUser(payload)
+    if (data.verificationRequired) {
+      setUser(null)
+      setNotice('')
+      return data
+    }
     setUser(data.user)
     setNotice(data.message || 'Registration successful.')
     return data
@@ -56,6 +68,11 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (payload) => {
     const data = await loginUser(payload)
+    if (data.verificationRequired) {
+      setUser(null)
+      setNotice('')
+      return data
+    }
     setUser(data.user)
     setNotice('Logged in successfully.')
     return data

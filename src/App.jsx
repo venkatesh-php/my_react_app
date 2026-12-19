@@ -7,9 +7,17 @@ import { EditProfilePage } from './pages/EditProfilePage'
 import { LoginPage } from './pages/LoginPage'
 import { LogoutPage } from './pages/LogoutPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import './App.css'
 
-const KNOWN_PATHS = new Set(['/', '/login', '/register', '/logout', '/profile/edit'])
+const KNOWN_PATHS = new Set([
+  '/',
+  '/login',
+  '/register',
+  '/logout',
+  '/profile/edit',
+  '/verify-email',
+])
 
 function normalizePath(pathname) {
   if (!pathname || pathname === '/') return '/'
@@ -64,6 +72,8 @@ function App() {
         <p className="subtitle">Checking your session...</p>
       </section>
     )
+  } else if (resolvedPath === '/verify-email') {
+    page = <VerifyEmailPage navigate={navigate} />
   } else if (resolvedPath === '/register') {
     page = <RegisterPage navigate={navigate} />
   } else if (resolvedPath === '/logout') {

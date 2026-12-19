@@ -178,6 +178,20 @@ async function authenticatedRequest(path, options = {}) {
   }
 }
 
+function revokeTokensBestEffort({ access, refresh }) {
+  if (!access || !refresh) return
+  fetch(`${API_BASE}/logout/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${access}`,
+    },
+    body: JSON.stringify({ refresh }),
+  }).catch(() => {
+    // Best-effort cleanup so unverified users don't leave active tokens behind.
+  })
+}
+
 export async function registerUser({
   email,
   first_name,
@@ -198,8 +212,14 @@ export async function registerUser({
     },
   })
 
-  setTokens({ access: data.access, refresh: data.refresh })
-  return data
+  if (data?.user?.is_email_verified) {
+    setTokens({ access: data.access, refresh: data.refresh })
+    return { ...data, verificationRequired: false }
+  }
+
+  clearTokens()
+  revokeTokensBestEffort({ access: data?.access, refresh: data?.refresh })
+  return { ...data, verificationRequired: true }
 }
 
 export async function loginUser({ email, password }) {
@@ -211,8 +231,14 @@ export async function loginUser({ email, password }) {
     },
   })
 
+  if (!data?.user?.is_email_verified) {
+    clearTokens()
+    revokeTokensBestEffort({ access: data?.access, refresh: data?.refresh })
+    return { ...data, verificationRequired: true }
+  }
+
   setTokens({ access: data.access, refresh: data.refresh })
-  return data
+  return { ...data, verificationRequired: false }
 }
 
 export async function fetchProfile() {
@@ -227,6 +253,25 @@ export async function updateProfile({ first_name, last_name, phone_number, bio }
       last_name: last_name.trim(),
       phone_number: phone_number.trim(),
       bio: bio.trim(),
+    },
+  })
+}
+
+export async function verifyEmail({ uid, token }) {
+  return request('/verify-email/', {
+    method: 'POST',
+    body: {
+      uid: uid.trim(),
+      token: token.trim(),
+    },
+  })
+}
+
+export async function resendVerificationEmail(email) {
+  return request('/resend-verification/', {
+    method: 'POST',
+    body: {
+      email: email.trim(),
     },
   })
 }
