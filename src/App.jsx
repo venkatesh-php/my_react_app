@@ -5,6 +5,7 @@ import { useAuth } from './context/authContext'
 import { DashboardPage } from './pages/DashboardPage'
 import { EditProfilePage } from './pages/EditProfilePage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
+import { GitHubCallbackPage } from './pages/GitHubCallbackPage'
 import { LoginPage } from './pages/LoginPage'
 import { LogoutPage } from './pages/LogoutPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -21,6 +22,7 @@ const KNOWN_PATHS = new Set([
   '/verify-email',
   '/forgot-password',
   '/reset-password',
+  '/social/github/callback',
 ])
 
 function normalizePath(pathname) {
@@ -82,6 +84,8 @@ function App() {
     page = <ForgotPasswordPage navigate={navigate} />
   } else if (resolvedPath === '/reset-password') {
     page = <ResetPasswordPage navigate={navigate} />
+  } else if (resolvedPath === '/social/github/callback') {
+    page = <GitHubCallbackPage navigate={navigate} />
   } else if (resolvedPath === '/register') {
     page = <RegisterPage navigate={navigate} />
   } else if (resolvedPath === '/logout') {

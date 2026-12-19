@@ -380,6 +380,47 @@ h1 {
   font-size: 0.88rem;
 }
 
+/* Social Auth */
+.social-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.social-alert {
+  margin-bottom: 12px;
+}
+
+.google-gsi-slot {
+  display: none;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-gsi-slot.ready {
+  display: flex;
+}
+
+.btn-social {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.btn-social:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--text-muted);
+}
+
+.social-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
 /* Alerts */
 .alert {
   padding: 11px 14px;

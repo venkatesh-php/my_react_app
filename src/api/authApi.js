@@ -355,4 +355,25 @@ export async function logoutUser() {
   return { serverRevoked, message }
 }
 
+export async function googleSocialLogin(idToken) {
+  const data = await request('/social/google/', {
+    method: 'POST',
+    body: { id_token: idToken },
+  })
+  setTokens({ access: data.access, refresh: data.refresh })
+  return data
+}
+
+export async function githubSocialLogin({ code, redirect_uri }) {
+  const data = await request('/social/github/', {
+    method: 'POST',
+    body: {
+      code: code.trim(),
+      ...(redirect_uri ? { redirect_uri } : {}),
+    },
+  })
+  setTokens({ access: data.access, refresh: data.refresh })
+  return data
+}
+
 export { API_BASE }

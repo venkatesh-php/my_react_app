@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError, resendVerificationEmail } from '../api/authApi'
 import { PasswordField } from '../components/PasswordField'
+import { SocialAuthButtons } from '../components/SocialAuthButtons'
 import { useAuth } from '../context/authContext'
 
 const INITIAL_FORM = {
@@ -295,6 +296,8 @@ export function RegisterPage({ navigate }) {
           {isSubmitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
+
+      <SocialAuthButtons navigate={navigate} />
 
       <p className="card-footer">
         Already have an account?{' '}

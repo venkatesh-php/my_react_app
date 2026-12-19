@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError, resendVerificationEmail } from '../api/authApi'
 import { PasswordField } from '../components/PasswordField'
+import { SocialAuthButtons } from '../components/SocialAuthButtons'
 import { useAuth } from '../context/authContext'
 
 export function LoginPage({ navigate }) {
@@ -186,6 +187,8 @@ export function LoginPage({ navigate }) {
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
+
+      <SocialAuthButtons navigate={navigate} />
 
       <p className="card-footer">
         Don&apos;t have an account?{' '}

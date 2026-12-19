@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   clearTokens,
   fetchProfile,
+  githubSocialLogin,
+  googleSocialLogin,
   hasStoredTokens,
   loginUser,
   logoutUser,
@@ -78,6 +80,20 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
+  const loginWithGoogle = useCallback(async (idToken) => {
+    const data = await googleSocialLogin(idToken)
+    setUser(data.user)
+    setNotice(data.message || 'Signed in with Google successfully.')
+    return data
+  }, [])
+
+  const loginWithGitHub = useCallback(async (payload) => {
+    const data = await githubSocialLogin(payload)
+    setUser(data.user)
+    setNotice(data.message || 'Signed in with GitHub successfully.')
+    return data
+  }, [])
+
   const logout = useCallback(async () => {
     const result = await logoutUser()
     setUser(null)
@@ -110,6 +126,8 @@ export function AuthProvider({ children }) {
     clearNotice,
     register,
     login,
+    loginWithGoogle,
+    loginWithGitHub,
     logout,
     refreshProfile,
     updateProfile,
