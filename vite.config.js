@@ -1,10 +1,15 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+const isHostedProduction =
+    Boolean(globalThis.process?.env?.RENDER) ||
+    globalThis.process?.env?.NODE_ENV === 'production'
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
     devtools: {
-        // Remove this `apply` property to enable devtools for build as well
+        // Keep Vite DevTools local-only; disable on preview/production/Render
+        enabled: command === 'serve' && !isPreview && !isHostedProduction,
         apply: 'serve',
     },
     plugins: [react()],
@@ -18,4 +23,4 @@ export default defineConfig({
         port: Number(globalThis.process?.env?.PORT) || 4173,
         allowedHosts: true,
     },
-})
+}))
