@@ -11,12 +11,22 @@ export function Navbar({ path, navigate, isAuthenticated, user }) {
                     }}
                 >
                     <span className="brand-mark" aria-hidden="true">
-                        A
+                        DV
                     </span>
-                    <span className="brand-text">Auth Portal</span>
+                    <span className="brand-text">Seller Portal</span>
                 </a>
 
                 <nav className="nav-links" aria-label="Primary">
+                    <a
+                        href="/products"
+                        className={`nav-link${path === '/products' ? ' active' : ''}`}
+                        onClick={(event) => {
+                            event.preventDefault()
+                            navigate('/products')
+                        }}
+                    >
+                        Products
+                    </a>
                     {isAuthenticated ? (
                         <>
                             <a

@@ -91,7 +91,7 @@ function parseApiError(data, status) {
     return new ApiError(message, { status, fieldErrors, raw: data })
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+export async function request(path, { method = 'GET', body, token, baseUrl = API_BASE } = {}) {
     const headers = {}
     if (body !== undefined) {
         headers['Content-Type'] = 'application/json'
@@ -102,14 +102,14 @@ async function request(path, { method = 'GET', body, token } = {}) {
 
     let response
     try {
-        response = await fetch(`${API_BASE}${path}`, {
+        response = await fetch(`${baseUrl}${path}`, {
             method,
             headers,
             body: body !== undefined ? JSON.stringify(body) : undefined,
         })
     } catch {
         throw new ApiError(
-            `Unable to reach the Django API at ${API_BASE}. Make sure the server is running.`,
+            `Unable to reach the Django API at ${baseUrl}. Make sure the server is running.`,
             { status: 0 },
         )
     }
@@ -161,7 +161,7 @@ export async function refreshAccessToken() {
     return refreshPromise
 }
 
-async function authenticatedRequest(path, options = {}) {
+export async function authenticatedRequest(path, options = {}) {
     let token = getAccessToken()
     if (!token) {
         token = await refreshAccessToken()

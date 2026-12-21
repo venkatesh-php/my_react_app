@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { GitHubCallbackPage } from './pages/GitHubCallbackPage'
 import { LoginPage } from './pages/LoginPage'
 import { LogoutPage } from './pages/LogoutPage'
+import { ProductsPage } from './pages/ProductsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
@@ -19,6 +20,7 @@ const KNOWN_PATHS = new Set([
     '/register',
     '/logout',
     '/profile/edit',
+    '/products',
     '/verify-email',
     '/forgot-password',
     '/reset-password',
@@ -86,6 +88,8 @@ function App() {
         page = <ResetPasswordPage navigate={navigate} />
     } else if (resolvedPath === '/social/github/callback') {
         page = <GitHubCallbackPage navigate={navigate} />
+    } else if (resolvedPath === '/products') {
+        page = <ProductsPage navigate={navigate} />
     } else if (resolvedPath === '/register') {
         page = <RegisterPage navigate={navigate} />
     } else if (resolvedPath === '/logout') {
@@ -106,7 +110,11 @@ function App() {
                 isAuthenticated={isAuthenticated}
                 user={user}
             />
-            <main className="main-content">{page}</main>
+            <main
+                className={`main-content${resolvedPath === '/products' ? ' main-content-top' : ''}`}
+            >
+                {page}
+            </main>
             <footer className="app-footer">
                 Connected to Django API: <code>{API_BASE}</code>
             </footer>

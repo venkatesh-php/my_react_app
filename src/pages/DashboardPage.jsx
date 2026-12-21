@@ -168,6 +168,13 @@ export function DashboardPage({ navigate }) {
                 <button
                     type="button"
                     className="btn btn-secondary"
+                    onClick={() => navigate('/products')}
+                >
+                    Products
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-secondary"
                     onClick={handleRefresh}
                     disabled={isRefreshing}
                 >
