@@ -1,0 +1,186 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - dev
+      - test
+      - main
+  pull_request:
+    branches:
+      - dev
+      - test
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  ci:
+    name: Lint & Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build application
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/auth' }}
+          VITE_PRODUCTS_API_BASE_URL: ${{ vars.VITE_PRODUCTS_API_BASE_URL || '' }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || '' }}
+          VITE_GITHUB_CLIENT_ID: ${{ vars.VITE_GITHUB_CLIENT_ID || '' }}
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-ci-${{ github.sha }}
+          path: dist/
+          retention-days: 7
+
+  deploy-dev:
+    name: Build & Deploy (dev)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+      url: ${{ vars.APP_URL || '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for dev
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_PRODUCTS_API_BASE_URL: ${{ vars.VITE_PRODUCTS_API_BASE_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GITHUB_CLIENT_ID: ${{ vars.VITE_GITHUB_CLIENT_ID }}
+        run: npm run build
+
+      - name: Upload dev build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-dev-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+
+      - name: Deploy to dev
+        run: |
+          echo "Deploying dev build (${{ github.sha }})..."
+          echo "Replace this step with your hosting provider deploy command (Vercel, Netlify, S3, or SSH/Nginx)."
+
+  deploy-test:
+    name: Build & Deploy (test)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/test'
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: ${{ vars.APP_URL || '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for test
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_PRODUCTS_API_BASE_URL: ${{ vars.VITE_PRODUCTS_API_BASE_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GITHUB_CLIENT_ID: ${{ vars.VITE_GITHUB_CLIENT_ID }}
+        run: npm run build
+
+      - name: Upload test build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-test-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+
+      - name: Deploy to test
+        run: |
+          echo "Deploying test build (${{ github.sha }})..."
+          echo "Replace this step with your hosting provider deploy command (Vercel, Netlify, S3, or SSH/Nginx)."
+
+  deploy-production:
+    name: Build & Deploy (main / production)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL || '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for production
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_PRODUCTS_API_BASE_URL: ${{ vars.VITE_PRODUCTS_API_BASE_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GITHUB_CLIENT_ID: ${{ vars.VITE_GITHUB_CLIENT_ID }}
+        run: npm run build
+
+      - name: Upload production build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-production-${{ github.sha }}
+          path: dist/
+          retention-days: 30
+
+      - name: Deploy to production
+        run: |
+          echo "Deploying production build (${{ github.sha }})..."
+          echo "Replace this step with your hosting provider deploy command (Vercel, Netlify, S3, or SSH/Nginx)."
